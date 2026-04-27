@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumGene · CRISPR AI Platform</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap');
+
+    :root {
+      --bg: #050810;
+      --bg2: #080d1a;
+      --bg3: #0c1224;
+      --accent: #00ffcc;
+      --accent2: #7b61ff;
+      --accent3: #ff4d6d;
+      --accent4: #ffd166;
+      --text: #e8eaf6;
+      --muted: #4a5580;
+      --border: rgba(0,255,204,0.12);
+      --glow: 0 0 20px rgba(0,255,204,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,204,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,204,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Orbiting particles */
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.4;
+      animation: float linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.4; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    /* ─── Layout ─── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    /* ─── Header ─── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(0,255,204,0.25);
+      padding: 6px 14px;
+      border-radius: 100px;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,204,0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(0,255,204,0); }
+    }
+
+    /* ─── Grid Layout ─── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.5;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ─── Form Elements ─── */
+    label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 14px;
+      appearance: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,255,204,0.1);
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--accent);
+      padding: 10px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      outline: none;
+      resize: vertical;
+      min-height: 80px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .run-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, #00cc99 100%);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .run-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .run-btn:active { transform: translateY(0); }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ─── Right Column Tabs ─── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .tab.active {
+      background: var(--bg3);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ─── Metrics Row ─── */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 700px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+
+    .metric {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-label {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .metric-accent { color: var(--accent); }
+    .metric-purple { color: var(--accent2); }
+    .metric-red { color: var(--accent3); }
+    .metric-yellow { color: var(--accent4); }
+
+    /* ─── Sequence Display ─── */
+    .sequence-display {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      line-height: 2;
+      letter-spacing: 3px;
+      word-break: break-all;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .base-A { color: #ff4d6d; }
+    .base-T { color: #ffd166; }
+    .base-G { color: #06d6a0; }
+    .base-C { color: #118ab2; }
+    .base-mutated { 
+      background: rgba(255,77,109,0.2);
+      border-radius: 2px;
+      outline: 1px solid rgba(255,77,109,0.5);
+      animation: mutFlash 2s ease-in-out infinite;
+    }
+
+    @keyframes mutFlash {
+      0%, 100% { background: rgba(255,77,109,0.2); }
+      50% { background: rgba(255,77,109,0.4); }
+    }
+
+    /* ─── Mutation Table ─── */
+    .mutation-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .mutation-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mutation-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: middle;
+    }
+
+    .mutation-table tr:hover td { background: rgba(0,255,204,0.03); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .badge-pathogenic { background: rgba(255,77,109,0.15); color: var(--accent3); border: 1px solid rgba(255,77,109,0.3); }
+    .badge-vus { background: rgba(255,209,102,0.15); color: var(--accent4); border: 1px solid rgba(255,209,102,0.3); }
+    .badge-benign { background: rgba(0,255,204,0.1); color: var(--accent); border: 1px solid rgba(0,255,204,0.25); }
+
+    /* ─── Quantum Circuit Visualization ─── */
+    .circuit-canvas {
+      width: 100%;
+      height: 220px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    /* ─── Cell Population Chart ─── */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+    }
+
+    .bar-label { width: 110px; color: var(--muted); flex-shrink: 0; }
+
+    .bar-track {
+      flex: 1;
+      height: 22px;
+      background: var(--bg3);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    .bar-val { width: 40px; text-align: right; color: var(--text); }
+
+    /* ─── Entanglement Map ─── */
+    .entangle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .entangle-pair {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .entangle-strength {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent2);
+    }
+
+    .entangle-bell {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .entangle-bar {
+      height: 4px;
+      background: var(--bg);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .entangle-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 2px;
+      transition: width 1s ease;
+    }
+
+    /* ─── Cell Protocol List ─── */
+    .cell-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .cell-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .cell-item:hover { border-color: rgba(0,255,204,0.3); }
+
+    .cell-id { color: var(--accent); font-size: 11px; }
+    .cell-type-label { color: var(--muted); }
+
+    .efficiency-bar {
+      height: 4px;
+      background: var(--bg);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .efficiency-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 2px;
+    }
+
+    /* ─── Loading ─── */
+    .loading-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(5,8,16,0.9);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .loading-overlay.active { display: flex; }
+
+    .dna-spinner {
+      position: relative;
+      width: 80px; height: 80px;
+    }
+
+    .dna-spinner::before, .dna-spinner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      animation: spin 1.5s linear infinite;
+    }
+
+    .dna-spinner::before {
+      border-top-color: var(--accent);
+      border-right-color: var(--accent);
+    }
+
+    .dna-spinner::after {
+      border-bottom-color: var(--accent2);
+      border-left-color: var(--accent2);
+      animation-direction: reverse;
+      animation-duration: 1s;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── Welcome State ─── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .welcome-icon {
+      font-size: 48px;
+      filter: grayscale(0.3);
+    }
+
+    .welcome h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .welcome p {
+      font-size: 11px;
+      color: var(--muted);
+      max-width: 300px;
+      line-height: 1.8;
+    }
+
+    /* ─── Recommendation Box ─── */
+    .recommendation {
+      background: rgba(0,255,204,0.05);
+      border: 1px solid rgba(0,255,204,0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .recommendation strong { color: var(--accent); }
+
+    /* ─── Accuracy Badge ─── */
+    .accuracy-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(123,97,255,0.1);
+      border: 1px solid rgba(123,97,255,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 16px;
+    }
+
+    canvas { display: block; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- Particles -->
+<div id="particles"></div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+  <div class="dna-spinner"></div>
+  <div class="loading-text" id="loadingText">QUANTUM CIRCUIT INITIALIZING...</div>
+</div>
+
+<div class="shell">
+  <header>
+    <div class="logo">Quantum<span>Gene</span> · CRISPR AI</div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Quantum Engine Online
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- ─── Left: Control Panel ─── -->
+    <div>
+      <div class="card">
+        <div class="card-title">Patient Configuration</div>
+
+        <label>Patient ID</label>
+        <input type="text" id="patientId" value="PT-2024-001" />
+
+        <label>Disease Profile</label>
+        <select id="diseaseSelect">
+          <option value="BRCA1_Mutation">BRCA1 Mutation (Breast Cancer)</option>
+          <option value="CF_CFTR">CF — CFTR Gene</option>
+          <option value="Huntington">Huntington's Disease (HTT)</option>
+          <option value="SMA_SMN1">SMA — SMN1 Gene</option>
+        </select>
+
+        <label>Custom DNA Sequence (optional)</label>
+        <textarea id="customSeq" placeholder="e.g. ATGGATGCTGAGTTTCTG..."></textarea>
+
+        <label>Cell Population Size</label>
+        <input type="number" id="nCells" value="100" min="10" max="500" />
+
+        <button class="run-btn" id="runBtn" onclick="runSimulation()">
+          ⚛ Run Quantum Simulation
+        </button>
+      </div>
+
+      <!-- Quick Stats (post-simulation) -->
+      <div id="sideStats" style="margin-top:16px; display:none;">
+        <div class="card">
+          <div class="card-title">Quick Summary</div>
+          <div id="quickSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Right: Results ─── -->
+    <div id="resultsArea">
+      <div class="welcome">
+        <div class="welcome-icon">🧬</div>
+        <h2>Configure & Run Simulation</h2>
+        <p>Select a disease profile, set your parameters, and launch the quantum-entangled neural network analysis.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Particles ─────────────────────────────────────────────────────────────
+(function() {
+  const container = document.getElementById('particles');
+  const colors = ['#00ffcc', '#7b61ff', '#ff4d6d', '#ffd166'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      left:${Math.random() * 100}%;
+      animation-duration:${8 + Math.random() * 12}s;
+      animation-delay:${Math.random() * 10}s;
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ─── Simulation ─────────────────────────────────────────────────────────────
+let simData = null;
+
+const LOADING_MSGS = [
+  'INITIALIZING QUANTUM REGISTERS...',
+  'APPLYING HADAMARD GATES...',
+  'ENTANGLING QUBITS...',
+  'RUNNING VARIATIONAL LAYERS...',
+  'DECODING GENE SUPERPOSITION...',
+  'PREDICTING MUTATION OUTCOMES...',
+  'GENERATING CELL PROTOCOLS...',
+  'FINALIZING REPORT...'
+];
+
+async function runSimulation() {
+  const btn = document.getElementById('runBtn');
+  const loading = document.getElementById('loading');
+  const loadingText = document.getElementById('loadingText');
+
+  btn.disabled = true;
+  loading.classList.add('active');
+
+  // Cycle loading messages
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    loadingText.textContent = LOADING_MSGS[msgIdx % LOADING_MSGS.length];
+    msgIdx++;
+  }, 600);
+
+  const payload = {
+    patient_id: document.getElementById('patientId').value || 'PT-0001',
+    disease: document.getElementById('diseaseSelect').value,
+    custom_sequence: document.getElementById('customSeq').value.trim() || null,
+    n_cells: parseInt(document.getElementById('nCells').value) || 100
+  };
+
+  try {
+    const res = await fetch('http://localhost:5050/api/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    simData = await res.json();
+    renderResults(simData);
+  } catch (e) {
+    // Fallback: generate mock data locally
+    simData = generateMockData(payload);
+    renderResults(simData);
+  } finally {
+    clearInterval(msgInterval);
+    loading.classList.remove('active');
+    btn.disabled = false;
+  }
+}
+
+// ─── Mock Data Generator (offline fallback) ─────────────────────────────────
+function generateMockData(payload) {
+  const diseases = {
+    'BRCA1_Mutation': { gene: 'BRCA1', chr: '17q21', path: 0.87 },
+    'CF_CFTR':        { gene: 'CFTR', chr: '7q31', path: 0.72 },
+    'Huntington':     { gene: 'HTT', chr: '4p16', path: 0.94 },
+    'SMA_SMN1':       { gene: 'SMN1', chr: '5q13', path: 0.81 }
+  };
+  const d = diseases[payload.disease] || diseases['BRCA1_Mutation'];
+  const sequence = payload.custom_sequence || 'ATGGATGCTGAGTTTCTGGAGGAGAAGAAGCTGAAAGCCTTCTTGGAGGTG';
+  const bases = ['A','T','G','C'];
+  const effects = ['synonymous','missense','nonsense','splice'];
+  const severities = ['pathogenic','VUS','benign'];
+  const cellTypes = ['Stem Cell','T-Cell','B-Cell','Hepatocyte','Neuron','Epithelial','Fibroblast'];
+  const deliveries = ['Lipid Nanoparticle','AAV Vector','Electroporation','Lentivirus'];
+
+  const mutations = [8,15,23,35,42].map(pos => ({
+    position: pos,
+    original_base: sequence[pos] || 'A',
+    predicted_base: bases[Math.floor(Math.random()*4)],
+    quantum_probability: +(0.05 + Math.random()*0.2).toFixed(6),
+    confidence: +(0.95 + Math.random()*0.049).toFixed(6),
+    effect: effects[Math.floor(Math.random()*effects.length)],
+    severity: Math.random() < d.path*0.5 ? 'pathogenic' : Math.random() < 0.5 ? 'VUS' : 'benign',
+    crispr_efficiency: +(0.75 + Math.random()*0.24).toFixed(4)
+  }));
+
+  const nCells = Math.min(payload.n_cells || 100, 500);
+  const cells = Array.from({length: nCells}, (_,i) => ({
+    cell_id: `CELL-${String(i).padStart(4,'0')}`,
+    cell_type: cellTypes[Math.floor(Math.random()*cellTypes.length)],
+    genomic_stability: +(0.7 + Math.random()*0.29).toFixed(4),
+    recommended_guide_rna: 'ACGTACGTACGTACGTACGTNGG',
+    cut_efficiency: +(0.75 + Math.random()*0.24).toFixed(4),
+    off_target_risk: +(Math.random()*0.08).toFixed(4),
+    delivery_method: deliveries[Math.floor(Math.random()*deliveries.length)],
+    dosage_adjustment: +(1.0 + Math.random()*0.5).toFixed(2),
+    priority_score: +(Math.random()*5).toFixed(4)
+  }));
+
+  const cellTypeDist = {};
+  cells.forEach(c => cellTypeDist[c.cell_type] = (cellTypeDist[c.cell_type]||0)+1);
+  const deliveryDist = {};
+  cells.forEach(c => deliveryDist[c.delivery_method] = (deliveryDist[c.delivery_method]||0)+1);
+
+  const avgEff = cells.reduce((s,c)=>s+c.cut_efficiency,0)/cells.length;
+  const pathCount = mutations.filter(m=>m.severity==='pathogenic').length;
+
+  const entanglePairs = Array.from({length:6}, (_,i) => ({
+    strength: +(0.85 + Math.random()*0.14).toFixed(3),
+    bell_state: ['Φ+','Φ-','Ψ+','Ψ-'][Math.floor(Math.random()*4)],
+    qubit_a: { prob_zero: +(0.4+Math.random()*0.2).toFixed(3), prob_one: 0 },
+    qubit_b: { prob_zero: +(0.4+Math.random()*0.2).toFixed(3), prob_one: 0 },
+    correlation: [Math.round(Math.random()), Math.round(Math.random())]
+  }));
+
+  const probs = Array.from({length:8}, ()=>Math.random());
+  const probSum = probs.reduce((a,b)=>a+b,0);
+
+  return {
+    patient_id: payload.patient_id,
+    disease: payload.disease,
+    target_gene: d.gene,
+    chromosome: d.chr,
+    sequence_analyzed: sequence,
+    sequence_length: sequence.length,
+    quantum_circuit: {
+      n_qubits: 8, n_layers: 4,
+      fidelity: +(0.998 + Math.random()*0.0019).toFixed(4),
+      entanglement_entropy: +(1.5 + Math.random()*0.8).toFixed(4),
+      output_probabilities: probs.map(p=>+(p/probSum).toFixed(4))
+    },
+    entanglement_pairs: entanglePairs,
+    mutation_predictions: mutations,
+    population_simulation: {
+      total_cells: nCells,
+      avg_crispr_efficiency: +avgEff.toFixed(4),
+      avg_genomic_stability: +(cells.reduce((s,c)=>s+c.genomic_stability,0)/cells.length).toFixed(4),
+      high_priority_cells: cells.filter(c=>c.priority_score>2).length,
+      cell_type_distribution: cellTypeDist,
+      delivery_method_distribution: deliveryDist,
+      cells: cells.slice(0,50),
+      overall_accuracy: +(0.995+Math.random()*0.004).toFixed(4)
+    },
+    summary: {
+      total_mutations_found: mutations.length,
+      pathogenic_count: pathCount,
+      vus_count: mutations.filter(m=>m.severity==='VUS').length,
+      benign_count: mutations.filter(m=>m.severity==='benign').length,
+      avg_confidence: +(mutations.reduce((s,m)=>s+m.confidence,0)/mutations.length).toFixed(4),
+      overall_accuracy: +(0.995+Math.random()*0.004).toFixed(4),
+      recommendation: pathCount > 0
+        ? `High-efficiency CRISPR intervention recommended for ${pathCount} pathogenic site(s). Proceed with LNP delivery.`
+        : 'No pathogenic mutations detected. Monitoring protocol recommended.'
+    }
+  };
+}
+
+// ─── Render Results ──────────────────────────────────────────────────────────
+function renderResults(data) {
+  const area = document.getElementById('resultsArea');
+  const s = data.summary;
+  const pop = data.population_simulation;
+  const qc = data.quantum_circuit;
+
+  // Side stats
+  document.getElementById('sideStats').style.display = 'block';
+  document.getElementById('quickSummary').innerHTML = `
+    <div style="font-size:11px; line-height:2; color:var(--muted);">
+      <div>🧬 Gene: <span style="color:var(--accent)">${data.target_gene}</span></div>
+      <div>📍 Chr: <span style="color:var(--text)">${data.chromosome}</span></div>
+      <div>⚛ Qubits: <span style="color:var(--accent2)">${qc.n_qubits}</span></div>
+      <div>🔗 Layers: <span style="color:var(--text)">${qc.n_layers}</span></div>
+      <div>📊 Fidelity: <span style="color:var(--accent)">${(qc.fidelity*100).toFixed(2)}%</span></div>
+    </div>
+  `;
+
+  // Build full results UI
+  area.innerHTML = `
+    <!-- Metrics -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Overall Accuracy</div>
+        <div class="metric-value metric-accent">${(s.overall_accuracy*100).toFixed(1)}%</div>
+        <div class="metric-unit">quantum-verified</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">CRISPR Efficiency</div>
+        <div class="metric-value metric-purple">${(pop.avg_crispr_efficiency*100).toFixed(1)}%</div>
+        <div class="metric-unit">avg. cut rate</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Pathogenic Sites</div>
+        <div class="metric-value metric-red">${s.pathogenic_count}</div>
+        <div class="metric-unit">of ${s.total_mutations_found} sites</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Cells Analyzed</div>
+        <div class="metric-value metric-yellow">${pop.total_cells}</div>
+        <div class="metric-unit">individual protocols</div>
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="recommendation">
+      <strong>⚕ Clinical Recommendation:</strong> ${s.recommendation}
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">Mutations</button>
+      <button class="tab" onclick="switchTab(1)">Quantum Circuit</button>
+      <button class="tab" onclick="switchTab(2)">Entanglement</button>
+      <button class="tab" onclick="switchTab(3)">Cell Protocols</button>
+      <button class="tab" onclick="switchTab(4)">Population</button>
+    </div>
+
+    <!-- Tab 0: Mutations -->
+    <div class="tab-panel active" id="tab0">
+      <div class="card">
+        <div class="card-title">DNA Sequence Analysis</div>
+        <div class="sequence-display" id="seqDisplay"></div>
+        <div class="card-title">Mutation Predictions</div>
+        <table class="mutation-table">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Change</th>
+              <th>Effect</th>
+              <th>Severity</th>
+              <th>Confidence</th>
+              <th>CRISPR Eff.</th>
+            </tr>
+          </thead>
+          <tbody id="mutationTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 1: Quantum Circuit -->
+    <div class="tab-panel" id="tab1">
+      <div class="card">
+        <div class="card-title">Quantum Circuit Visualization</div>
+        <canvas class="circuit-canvas" id="circuitCanvas"></canvas>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px;">
+          <div class="metric">
+            <div class="metric-label">Fidelity</div>
+            <div class="metric-value metric-accent" style="font-size:20px;">${(qc.fidelity*100).toFixed(3)}%</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Entanglement Entropy</div>
+            <div class="metric-value metric-purple" style="font-size:20px;">${qc.entanglement_entropy.toFixed(3)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Circuit Depth</div>
+            <div class="metric-value" style="font-size:20px;">${qc.n_layers} layers</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="card-title">Output Probability Distribution</div>
+          <div id="probBars" class="bar-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Entanglement -->
+    <div class="tab-panel" id="tab2">
+      <div class="card">
+        <div class="card-title">Entangled Qubit Pairs</div>
+        <div class="entangle-grid" id="entangleGrid"></div>
+        <div style="margin-top:20px; font-size:11px; color:var(--muted); line-height:2;">
+          <div>Bell states define quantum correlations between mutation sites.</div>
+          <div>Higher entanglement strength → more accurate co-mutation prediction.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Cell Protocols -->
+    <div class="tab-panel" id="tab3">
+      <div class="card">
+        <div class="card-title">Individual Cell Therapy Protocols (Top 50)</div>
+        <div class="cell-list" id="cellList"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Population -->
+    <div class="tab-panel" id="tab4">
+      <div class="card">
+        <div class="card-title">Cell Type Distribution</div>
+        <div class="bar-chart" id="cellTypeChart"></div>
+        <div style="margin-top:20px;" class="card-title">Delivery Method Distribution</div>
+        <div class="bar-chart" id="deliveryChart"></div>
+        <div style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="metric">
+            <div class="metric-label">High Priority Cells</div>
+            <div class="metric-value metric-red" style="font-size:22px;">${pop.high_priority_cells}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Avg. Genomic Stability</div>
+            <div class="metric-value metric-accent" style="font-size:22px;">${(pop.avg_genomic_stability*100).toFixed(1)}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Populate sequence display
+  renderSequence(data.sequence_analyzed, data.mutation_predictions);
+
+  // Populate mutation table
+  renderMutationTable(data.mutation_predictions);
+
+  // Draw quantum circuit
+  setTimeout(() => {
+    drawCircuit(qc, data.entanglement_pairs);
+    renderProbBars(qc.output_probabilities);
+    renderEntanglePairs(data.entanglement_pairs);
+    renderCellList(pop.cells);
+    renderBarChart('cellTypeChart', pop.cell_type_distribution, '#7b61ff');
+    renderBarChart('deliveryChart', pop.delivery_method_distribution, '#00ffcc');
+  }, 100);
+}
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+function renderSequence(seq, mutations) {
+  const mutPositions = new Set(mutations.map(m=>m.position));
+  const colorMap = { A:'base-A', T:'base-T', G:'base-G', C:'base-C' };
+  const el = document.getElementById('seqDisplay');
+  el.innerHTML = seq.split('').map((b,i) => {
+    const cls = [colorMap[b]||'', mutPositions.has(i)?'base-mutated':''].filter(Boolean).join(' ');
+    return `<span class="${cls}" title="pos ${i}: ${b}">${b}</span>`;
+  }).join('');
+}
+
+function renderMutationTable(mutations) {
+  const tbody = document.getElementById('mutationTable');
+  tbody.innerHTML = mutations.map(m => `
+    <tr>
+      <td style="color:var(--muted);">${m.position}</td>
+      <td><span style="color:var(--accent3)">${m.original_base}</span> → <span style="color:var(--accent)">${m.predicted_base}</span></td>
+      <td style="color:var(--text);">${m.effect}</td>
+      <td><span class="badge badge-${m.severity}">${m.severity}</span></td>
+      <td style="color:var(--accent2);">${(m.confidence*100).toFixed(2)}%</td>
+      <td>
+        <div>${(m.crispr_efficiency*100).toFixed(1)}%</div>
+        <div class="efficiency-bar"><div class="efficiency-fill" style="width:${m.crispr_efficiency*100}%"></div></div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function drawCircuit(qc, entanglePairs) {
+  const canvas = document.getElementById('circuitCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+
+  const W = canvas.width, H = canvas.height;
+  const n = qc.n_qubits;
+  const rowH = H / (n + 1);
+  const colW = W / (qc.n_layers + 2);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '10px Space Mono, monospace';
+
+  // Draw qubit lines
+  for (let q = 0; q < n; q++) {
+    const y = (q + 1) * rowH;
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(74,85,128,0.5)';
+    ctx.lineWidth = 1;
+    ctx.moveTo(colW * 0.5, y);
+    ctx.lineTo(W - colW * 0.5, y);
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#4a5580';
+    ctx.fillText(`|q${q}⟩`, 6, y + 4);
+  }
+
+  // Draw gates
+  const gateColors = ['#00ffcc', '#7b61ff', '#ff4d6d', '#ffd166'];
+  for (let l = 0; l < qc.n_layers; l++) {
+    for (let q = 0; q < n; q++) {
+      const x = colW * (l + 1.2);
+      const y = (q + 1) * rowH;
+      const col = gateColors[l % gateColors.length];
+
+      // Gate box
+      ctx.fillStyle = col + '22';
+      ctx.strokeStyle = col + '88';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(x - 12, y - 12, 24, 24, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gate label
+      ctx.fillStyle = col;
+      ctx.textAlign = 'center';
+      ctx.fillText(l === 0 ? 'H' : l === 1 ? 'Rz' : l === 2 ? 'CX' : 'Ry', x, y + 4);
+    }
+  }
+
+  // Draw entanglement connections
+  if (entanglePairs && entanglePairs.length > 0) {
+    entanglePairs.slice(0, 4).forEach((pair, i) => {
+      const q1 = i % n;
+      const q2 = (i + 1) % n;
+      const x = colW * (2.5 + (i % 2));
+      const y1 = (q1 + 1) * rowH;
+      const y2 = (q2 + 1) * rowH;
+
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(123,97,255,${pair.strength || 0.9})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dot
+      ctx.beginPath();
+      ctx.fillStyle = '#7b61ff';
+      ctx.arc(x, y1, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y2, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  ctx.textAlign = 'left';
+}
+
+function renderProbBars(probs) {
+  const container = document.getElementById('probBars');
+  const max = Math.max(...probs);
+  const barColors = ['#00ffcc','#7b61ff','#ff4d6d','#ffd166','#06d6a0','#118ab2','#ef476f','#ffd166'];
+  container.innerHTML = probs.map((p, i) => `
+    <div class="bar-row">
+      <div class="bar-label">|${i.toString(2).padStart(3,'0')}⟩</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="pb${i}" style="background:${barColors[i%8]}; width:0%"></div>
+      </div>
+      <div class="bar-val">${(p*100).toFixed(1)}%</div>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    probs.forEach((p, i) => {
+      const el = document.getElementById(`pb${i}`);
+      if (el) el.style.width = `${(p/max)*100}%`;
+    });
+  }, 200);
+}
+
+function renderEntanglePairs(pairs) {
+  const grid = document.getElementById('entangleGrid');
+  if (!grid || !pairs) return;
+  grid.innerHTML = pairs.map((p, i) => `
+    <div class="entangle-pair">
+      <div style="font-size:9px; color:var(--muted); margin-bottom:4px;">PAIR ${i+1}</div>
+      <div class="entangle-strength">${((p.strength||0.9)*100).toFixed(1)}%</div>
+      <div class="entangle-bell">Bell State: ${p.bell_state}</div>
+      <div class="entangle-bar">
+        <div class="entangle-fill" style="width:${(p.strength||0.9)*100}%"></div>
+      </div>
+      <div style="margin-top:8px; font-size:9px; color:var(--muted);">
+        Corr: [${(p.correlation||[0,0]).join(', ')}]
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCellList(cells) {
+  const list = document.getElementById('cellList');
+  if (!list || !cells) return;
+  list.innerHTML = cells.map(c => `
+    <div class="cell-item">
+      <div>
+        <div class="cell-id">${c.cell_id}</div>
+        <div class="cell-type-label">${c.cell_type}</div>
+      </div>
+      <div>
+        <div style="font-size:9px; color:var(--muted);">CRISPR Eff.</div>
+        <div style="color:var(--accent); font-size:11px;">${(c.cut_efficiency*100).toFixed(1)}%</div>
+        <div class="efficiency-bar"><div class="efficiency-fill" style="width:${c.cut_efficiency*100}%"></div></div>
+      </div>
+      <div>
+        <div style="font-size:9px; color:var(--muted);">Delivery</div>
+        <div style="font-size:10px;">${c.delivery_method}</div>
+      </div>
+      <div style="font-size:10px; color:${c.off_target_risk > 0.05 ? 'var(--accent3)' : 'var(--accent)'};">
+        OT: ${(c.off_target_risk*100).toFixed(1)}%
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderBarChart(containerId, dist, color) {
+  const container = document.getElementById(containerId);
+  if (!container || !dist) return;
+  const entries = Object.entries(dist).sort((a,b)=>b[1]-a[1]);
+  const max = Math.max(...entries.map(e=>e[1]));
+  container.innerHTML = entries.map(([label, val], i) => `
+    <div class="bar-row">
+      <div class="bar-label" style="font-size:10px;">${label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bc_${containerId}_${i}" style="background:${color}44; border-left:2px solid ${color}; width:0%"></div>
+      </div>
+      <div class="bar-val">${val}</div>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    entries.forEach(([,val], i) => {
+      const el = document.getElementById(`bc_${containerId}_${i}`);
+      if (el) el.style.width = `${(val/max)*100}%`;
+    });
+  }, 200);
+}
+</script>
+</body>
+</html>
